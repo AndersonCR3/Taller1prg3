@@ -22,7 +22,7 @@ public class ProductPresenter {
                 case 2 -> showAllProducts();
                 case 3 -> showSortedProducts();
                 case 4 -> deleteProducts();
-                case 0 -> isRunning = false;
+                case 5 -> isRunning = false;
                 default -> view.displayMessage("Opción inválida.");
             }
         }

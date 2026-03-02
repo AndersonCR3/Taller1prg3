@@ -20,23 +20,8 @@ public class ProductListAdapter {
     }
 
     public Product[] toArray() {
-        int count = 0;
-        Node current = list.header;
-        while (current != null) {
-            count++;
-            current = current.next;
-        }
-
-        Product[] products = new Product[count];
-        current = list.header;
-        int index = 0;
-        while (current != null) {
-            Product product = deserialize(current.value);
-            if (product != null) {
-                products[index++] = product;
-            }
-            current = current.next;
-        }
+        Product[] products = new Product[countNodes()];
+        fillProductsArray(products);
         return products;
     }
 
@@ -45,8 +30,44 @@ public class ProductListAdapter {
             return new Product[0];
         }
 
-        productsList = new MyList<>(); 
-        
+        loadProductsList();
+        sortProductsList();
+        return convertProductsListToArray();
+    }
+
+    public int removeByDescriptionContains(String text) {
+        if (isInvalidText(text)) {
+            return 0;
+        }
+
+        String criteria = normalizeText(text);
+        return removeMatchingNodes(criteria);
+    }
+
+    private int countNodes() {
+        int count = 0;
+        Node current = list.header;
+        while (current != null) {
+            count++;
+            current = current.next;
+        }
+        return count;
+    }
+
+    private void fillProductsArray(Product[] products) {
+        int index = 0;
+        Node current = list.header;
+        while (current != null) {
+            Product product = deserialize(current.value);
+            if (product != null) {
+                products[index++] = product;
+            }
+            current = current.next;
+        }
+    }
+
+    private void loadProductsList() {
+        productsList = new MyList<>();
         Node current = list.header;
         while (current != null) {
             Product product = deserialize(current.value);
@@ -55,43 +76,55 @@ public class ProductListAdapter {
             }
             current = current.next;
         }
+    }
 
+    private void sortProductsList() {
         productsList.sort((p1, p2) -> p1.getDescription().compareToIgnoreCase(p2.getDescription()));
+    }
 
+    private Product[] convertProductsListToArray() {
         Product[] result = new Product[productsList.size()];
         for (int i = 0; i < productsList.size(); i++) {
             result[i] = productsList.get(i);
         }
-        
         return result;
     }
 
-    public int removeByDescriptionContains(String text) {
-        if (text == null || text.trim().isEmpty()) {
-            return 0;
-        }
-        String criteria = text.trim().toLowerCase();
+    private boolean isInvalidText(String text) {
+        return text == null || text.trim().isEmpty();
+    }
+
+    private String normalizeText(String text) {
+        return text.trim().toLowerCase();
+    }
+
+    private int removeMatchingNodes(String criteria) {
         int removed = 0;
-        Node prev = null;
-        Node current = list.header;
+        Node prev = null, current = list.header;
         while (current != null) {
-            Product product = deserialize(current.value);
-            boolean match = product != null && product.getDescription().toLowerCase().contains(criteria);
-            if (match) {
+            if (matchesCriteria(current, criteria)) {
                 removed++;
-                if (prev == null) {
-                    list.header = current.next;
-                    current = list.header;
-                } else {
-                    prev.next = current.next;
-                    current = prev.next;
-                }
+                current = unlinkCurrent(prev, current);
                 continue;
             }
             prev = current;
             current = current.next;
         }
         return removed;
+    }
+
+    private boolean matchesCriteria(Node current, String criteria) {
+        Product product = deserialize(current.value);
+        return product != null && product.getDescription().toLowerCase().contains(criteria);
+    }
+
+    private Node unlinkCurrent(Node prev, Node current) {
+        if (prev == null) {
+            list.header = current.next;
+            return list.header;
+        }
+        prev.next = current.next;
+        return prev.next;
     }
 
     private String serialize(Product product) {

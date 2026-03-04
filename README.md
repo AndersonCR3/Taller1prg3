@@ -7,10 +7,9 @@ Este proyecto es una aplicación de consola en Java que permite gestionar produc
 ## Características
 
 - Gestión de productos (agregar, listar, buscar)
-- Gestión de pedidos
-- Interfaz de consola interactiva
+- Interfaz de consola 
 - Estructura de datos personalizada (lista enlazada)
-- Validación de entrada de usuario
+  
 
 ## Requisitos
 
@@ -46,8 +45,8 @@ Al ejecutar la aplicación, se mostrará un menú interactivo en la consola con 
 
 - Agregar producto
 - Listar productos
-- Buscar producto
-- Gestionar pedidos
+- Ordenar productos 
+- Borrar productos 
 - Salir
 
 Sigue las instrucciones en pantalla para interactuar con la aplicación.
@@ -89,7 +88,7 @@ El proyecto sigue el patrón MVP (Modelo-Vista-Presentador):
 - **Presentador**: Coordina entre modelo y vista
 
 
-## Autor
+## Autores
 
 - Anderson Giovany Carreño Rincon - 202023920 
 - Carlos Fernando Murillo Sierra - 202310814
